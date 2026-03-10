@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymTracker — Importar Rutina</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #f0f0f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 32px 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    .icon { font-size: 48px; margin-bottom: 16px; }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { font-size: 15px; color: #888; margin-bottom: 28px; line-height: 1.5; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      margin-bottom: 12px;
+    }
+    .btn-primary { background: #E4A400; color: #000; }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #333;
+      color: #aaa;
+      font-size: 14px;
+    }
+    .status { font-size: 13px; color: #555; margin-top: 20px; }
+    .hidden { display: none; }
+    #fallback { margin-top: 24px; }
+    .steps {
+      text-align: left;
+      background: #111;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #bbb;
+      line-height: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">💪</div>
+    <h1>Importar Rutina</h1>
+    <p class="subtitle" id="subtitle">Abriendo GymTracker…</p>
+
+    <div id="fallback" class="hidden">
+      <a id="open-btn" class="btn btn-primary" href="#">Abrir en GymTracker</a>
+      <a
+        href="https://play.google.com/store/apps/details?id=com.lpaez.gymtracker"
+        class="btn btn-secondary"
+        target="_blank"
+      >
+        Descargar GymTracker
+      </a>
+      <div class="steps">
+        <strong style="color:#f0f0f0">¿No abre automáticamente?</strong><br/>
+        1. Asegurate de tener la app instalada<br/>
+        2. Tocá "Abrir en GymTracker"<br/>
+        3. Si sigue sin abrir, copiá el link y pegalo en el navegador
+      </div>
+    </div>
+
+    <p class="status" id="status"></p>
+  </div>
+
+  <script>
+    (function () {
+      var PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.lpaez.gymtracker';
+      var hash = window.location.hash; // e.g. "#import/BASE64DATA"
+
+      // Support both "#import/DATA" and "?d=DATA" formats
+      var encoded = null;
+      var match = hash.match(/^#import\/(.+)$/);
+      if (match) {
+        encoded = match[1];
+      } else {
+        var params = new URLSearchParams(window.location.search);
+        encoded = params.get('d');
+      }
+
+      if (!encoded) {
+        document.getElementById('subtitle').textContent =
+          'No se encontró ninguna rutina en este link.';
+        document.getElementById('status').textContent =
+          'Pedile a quien te lo compartió que vuelva a enviar el link.';
+        return;
+      }
+
+      var deepLink = 'gymtracker://import/' + encoded;
+      document.getElementById('open-btn').href = deepLink;
+
+      // Intenta abrir la app automáticamente
+      var didOpen = false;
+      var openAttempt = function () {
+        window.location.href = deepLink;
+        didOpen = true;
+      };
+
+      openAttempt();
+
+      // Después de 2s si seguimos acá, mostramos el fallback
+      setTimeout(function () {
+        document.getElementById('subtitle').textContent =
+          '¿No se abrió la app automáticamente?';
+        document.getElementById('fallback').classList.remove('hidden');
+        document.getElementById('status').textContent =
+          'Necesitás tener GymTracker instalada.';
+      }, 2000);
+    })();
+  </script>
+</body>
+</html>
